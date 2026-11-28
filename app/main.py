@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import router
-from app.core.config import get_settings
+from app.core.config import BASE_DIR, get_settings
 from app.core.db import init_db, row
 from app.services.cache import redis_ready
 from app.services.rag import index_text_file
@@ -18,18 +18,18 @@ app = FastAPI(title=settings.app_name, version="1.0.0")
 @app.on_event("startup")
 async def startup() -> None:
     init_db()
-    sample = Path("data/sample_knowledge.txt")
+    sample = BASE_DIR / "data" / "sample_knowledge.txt"
     if sample.exists() and row("SELECT COUNT(*) AS count FROM documents")["count"] == 0:
         index_text_file(sample)
 
 
 app.include_router(router)
-app.mount("/static", StaticFiles(directory="app/static"), name="static")
+app.mount("/static", StaticFiles(directory=str(BASE_DIR / "app" / "static")), name="static")
 
 
 @app.get("/")
 async def dashboard() -> FileResponse:
-    return FileResponse(Path("app/templates/index.html"))
+    return FileResponse(BASE_DIR / "app" / "templates" / "index.html")
 
 
 @app.get("/health")

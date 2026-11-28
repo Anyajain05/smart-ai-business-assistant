@@ -1,7 +1,12 @@
+import os
 from functools import lru_cache
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+ON_VERCEL = bool(os.getenv("VERCEL"))
 
 
 class Settings(BaseSettings):
@@ -24,15 +29,22 @@ class Settings(BaseSettings):
 
     @property
     def database_path(self) -> Path:
-        return Path(self.database_url)
+        p = Path(self.database_url)
+        if ON_VERCEL:
+            return Path("/tmp") / p.name
+        return p if p.is_absolute() else BASE_DIR / p
 
     @property
     def upload_path(self) -> Path:
-        return Path(self.upload_dir)
+        if ON_VERCEL:
+            return Path("/tmp/uploads")
+        return BASE_DIR / self.upload_dir
 
     @property
     def chroma_dir(self) -> Path:
-        return Path(self.chroma_path)
+        if ON_VERCEL:
+            return Path("/tmp/chroma")
+        return BASE_DIR / self.chroma_path
 
 
 @lru_cache

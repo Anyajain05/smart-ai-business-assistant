@@ -231,3 +231,19 @@ This system:
 <p align="center">
   🧠 Smart AI Business Assistant — Building AI Systems for Real Businesses
 </p>
+
+---
+
+## 🚀 Live demo & quick start
+
+Demo login: `admin@example.com` / `admin123` (seeded demo account only).
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt          # add requirements-optional.txt for ChromaDB vector RAG
+cp .env.example .env                     # add HUGGINGFACE_API_KEY to enable the LLM answers
+uvicorn app.main:app --reload
+python tests/smoke.py                    # end-to-end API smoke test
+```
+
+The app runs on Vercel as a serverless FastAPI function: SQLite lives in `/tmp` and is re-seeded on cold start, and retrieval falls back to lexical RAG when ChromaDB is not installed.
