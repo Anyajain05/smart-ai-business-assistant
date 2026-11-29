@@ -120,8 +120,8 @@ CREATE TABLE IF NOT EXISTS evaluation_runs (
 
 def connect() -> sqlite3.Connection:
     settings = get_settings()
-    Path(settings.database_url).parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(settings.database_url, check_same_thread=False)
+    settings.database_path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(settings.database_path), check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
 
